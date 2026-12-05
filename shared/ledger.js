@@ -50,3 +50,10 @@ export function validateMeta(v){
 }
 export function budgetReport(t){const s=summary(t),days={};for(const e of t.expenses)days[e.date]=(days[e.date]||0)+e.amount;return {days,categories:categories.map(c=>({category:c,spent:s.cat[c],budget:t.meta?.categoryBudgets?.[c]||0})),dailyBudget:t.meta?.dailyBudget||0};}
 export function drivingCost(distance,mileage,price,tolls=0,parking=0){const f=fuel(distance,mileage,price), extras=[tolls,parking].map(x=>Number(x));ok(extras.every(x=>Number.isFinite(x)&&x>=0),'Invalid driving extras');const amount=f.amount+extras.map(paise).reduce((a,b)=>a+b,0);return {...f,amount,costPerKm:Number(distance)>0?amount/100/Number(distance):0};}
+
+export function budgetAlerts(before,after){
+ const a=budgetReport(before),b=budgetReport(after),alerts=[];
+ for(const [d,spent] of Object.entries(b.days)){const limit=b.dailyBudget;if(limit&&spent>=limit&&(a.days[d]||0)<limit)alerts.push('Daily budget reached: '+d);}
+ for(const c of b.categories){const prior=a.categories.find(x=>x.category===c.category);if(c.budget&&c.spent>=c.budget&&(prior?.spent||0)<c.budget)alerts.push(c.category+' budget reached');}
+ return alerts;
+}
